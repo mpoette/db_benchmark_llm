@@ -1,18 +1,12 @@
 erDiagram
-  vignettes ||--o{ questions_simples : "vignette_id"
-  vignettes ||--o{ questions_complexes : "vignette_id"
-  questions_simples ||--o{ reponses_simples : "question_id"
-  questions_complexes ||--o{ reponses_complexes : "question_id"
-  references_reco ||--o{ reponse_simple_reference : "ref_id"
-  reponses_simples ||--o{ reponse_simple_reference : "rs_id"
-  references_reco ||--o{ reponse_complexe_reference : "ref_id"
-  reponses_complexes ||--o{ reponse_complexe_reference : "rs_id"
+  vignettes |o--o{ questions : "vignette_id"
+  questions ||--o{ reponses : "question_id"
+  reponses ||--o{ reponse_reference : "reponse_id"
+  references_reco ||--o{ reponse_reference : "ref_id"
   tag ||--o{ tag_vignette : "tag_id"
   vignettes ||--o{ tag_vignette : "vignette_id"
-  questions_simples ||--o{ tag_question_simple : "qs_id"
-  tag ||--o{ tag_question_simple : "tag_id"
-  questions_complexes ||--o{ tag_question_complexe : "qs_id"
-  tag ||--o{ tag_question_complexe : "tag_id"
+  tag ||--o{ tag_question : "tag_id"
+  questions ||--o{ tag_question : "question_id"
   vignettes {
     integer vignette_id PK
     character_varying texte_vignette
@@ -30,38 +24,24 @@ erDiagram
     character_varying grade
     boolean negativite
   }
-  questions_simples {
-    integer qs_id PK
-    integer vignette_id FK
+  questions {
+    integer question_id PK
+    integer vignette_id FK "vide pour une question sans vignette"
     character_varying qcm_id
+    character_varying response_type "text, bool ou qroc"
     character_varying texte_question
   }
-  questions_complexes {
-    integer qs_id PK
-    integer vignette_id FK
-    character_varying qcm_id
-    character_varying texte_question
-  }
-  reponses_simples {
-    integer rs_id PK
+  reponses {
+    integer reponse_id PK
     integer question_id FK
-    character_varying reponse_qroc
-    smallint reponse_bool
-    real degre_confiance
-  }
-  reponses_complexes {
-    integer rs_id PK
-    integer question_id FK
-    character_varying reponse
+    smallint reponse_bool "si response_type = bool"
+    character_varying reponse_qroc "si response_type = qroc"
+    character_varying reponse_text "si response_type = text"
     character_varying justification
     real degre_confiance
   }
-  reponse_simple_reference {
-    integer rs_id PK,FK
-    integer ref_id PK,FK
-  }
-  reponse_complexe_reference {
-    integer rs_id PK,FK
+  reponse_reference {
+    integer reponse_id PK,FK
     integer ref_id PK,FK
   }
   tag_vignette {
@@ -69,13 +49,8 @@ erDiagram
     integer vignette_id FK
     integer tag_id FK
   }
-  tag_question_simple {
+  tag_question {
     integer tag_question_id PK
-    integer qs_id FK
-    integer tag_id FK
-  }
-  tag_question_complexe {
-    integer tag_question_id PK
-    integer qs_id FK
+    integer question_id FK
     integer tag_id FK
   }

@@ -1,6 +1,6 @@
 # Benchmark RFE SFAR – base PostgreSQL
 
-Export du 27/11/2026 : 12 tables, avec les données.
+Version simplifiée du 27/11/2026 : 8 tables, avec les données.
 
 ## Démarrer
 
@@ -48,14 +48,50 @@ psql -d benchmark -f init/01_schema.sql
 | `vignettes` | 2 | 58 |
 | `tag` | 2 | 15 |
 | `references_reco` | 7 | 94 |
-| `questions_simples` | 4 | 41 |
-| `questions_complexes` | 4 | 261 |
-| `reponses_simples` | 5 | 41 |
-| `reponses_complexes` | 5 | 261 |
-| `reponse_simple_reference` | 2 | 43 |
-| `reponse_complexe_reference` | 2 | 316 |
+| `questions` | 5 | 302 |
+| `reponses` | 7 | 302 |
+| `reponse_reference` | 2 | 359 |
 | `tag_vignette` | 3 | 132 |
-| `tag_question_simple` | 3 | 0 |
-| `tag_question_complexe` | 3 | 3 |
+| `tag_question` | 3 | 3 |
 
 Le schéma relationnel est dans `schema.mmd` (format Mermaid).
+
+## Questions et réponses
+
+Toutes les questions sont dans `questions`, avec un champ `response_type` :
+
+| `response_type` | Réponse attendue | Colonne de `reponses` | Questions |
+|---|---|---|---|
+| `text` | réponse rédigée | `reponse_text` | 261 |
+| `bool` | vrai / faux (1 / 0) | `reponse_bool` | 30 |
+| `qroc` | réponse courte | `reponse_qroc` | 11 |
+
+Chaque réponse remplit une seule de ces trois colonnes (contrainte `reponses_une_valeur_check`).
+Le champ `justification` existe pour toutes les réponses, quel que soit le type.
+
+Exemple : la réponse attendue de chaque question, quel que soit son type.
+
+```sql
+SELECT q.question_id, q.response_type, q.texte_question,
+       COALESCE(r.reponse_text, r.reponse_qroc, r.reponse_bool::text) AS reponse,
+       r.justification
+FROM questions q
+JOIN reponses r USING (question_id)
+ORDER BY q.question_id;
+```
+
+## Changements par rapport à la version à 12 tables
+
+| Avant | Après |
+|---|---|
+| `questions_simples` + `questions_complexes` | `questions` (+ `response_type`) |
+| `reponses_simples` + `reponses_complexes` | `reponses` (`reponse` devient `reponse_text`) |
+| `reponse_simple_reference` + `reponse_complexe_reference` | `reponse_reference` |
+| `tag_question_simple` + `tag_question_complexe` | `tag_question` |
+| `qs_id`, `rs_id` | `question_id`, `reponse_id` |
+
+Correspondance des identifiants :
+- anciennes questions et réponses complexes : identifiants inchangés (1 à 261) ;
+- anciennes questions et réponses simples : ancien identifiant + 261 (1 à 41 deviennent 262 à 302).
+
+`vignettes`, `tag`, `references_reco` et `tag_vignette` n'ont pas changé.
