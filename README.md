@@ -60,13 +60,19 @@ Le schéma relationnel est dans `schema.mmd` (format Mermaid).
 
 Toutes les questions sont dans `questions`, avec un champ `response_type` :
 
-| `response_type` | Réponse attendue | Colonne de `reponses` | Questions |
+| `response_type` | Champ de réponse | Colonne de `reponses` | Questions |
 |---|---|---|---|
-| `text` | réponse rédigée | `reponse_text` | 261 |
-| `bool` | vrai / faux (1 / 0) | `reponse_bool` | 30 |
+| `text` | champ libre | `reponse_text` | 261 |
+| `bool` | booléen (vrai / faux, 1 / 0) | `reponse_bool` | 30 |
 | `qroc` | réponse courte | `reponse_qroc` | 11 |
 
 Chaque réponse remplit une seule de ces trois colonnes (contrainte `reponses_une_valeur_check`).
+La modalité indique le champ qui retient la réponse, non sa longueur ni sa nature : les 261
+réponses du champ libre sont majoritairement brèves et fermées (oui ou non, niveaux de risque,
+délais, conduites énumérées ; médiane de 6 mots), tandis que les 11 réponses courtes en
+comptent certaines d'une cinquantaine de mots. Les modalités fermées (30 booléennes, 11 courtes)
+se concentrent dans le domaine de l'antibioprophylaxie ; le champ libre retient ailleurs des
+réponses de nature fermée.
 Le champ `justification` existe pour toutes les réponses, quel que soit le type.
 
 Exemple : la réponse attendue de chaque question, quel que soit son type.
