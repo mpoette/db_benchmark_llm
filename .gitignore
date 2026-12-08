@@ -1,1 +1,10 @@
+# --- Données cliniques et réponses : strictly local, jamais dans git ---
+init/data/
+data/
 *.csv
+
+# --- OpenCode / fonctionnement agentique : local uniquement ---
+.opencode/
+opencode.json
+opencode.jsonc
+AGENTS.md
