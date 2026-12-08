@@ -5,6 +5,7 @@ data/
 init/data/*
 !init/data/.gitkeep
 doc_datathon/
+article/
 *.csv
 
 # --- OpenCode / fonctionnement agentique : local uniquement ---
