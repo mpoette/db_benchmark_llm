@@ -1,6 +1,10 @@
 # --- Données cliniques et réponses : strictly local, jamais dans git ---
-init/data/
+# Exception : init/data/ est versionné vide (seul .gitkeep y est tracké, pour la structure du dépôt)
 data/
+!init/data/
+init/data/*
+!init/data/.gitkeep
+doc_datathon/
 *.csv
 
 # --- OpenCode / fonctionnement agentique : local uniquement ---
